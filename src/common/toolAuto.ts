@@ -107,7 +107,13 @@ function _toast(str: string, duration: number) {
  * @param {string}str
  */
 export function myToast(str: string, duration: number = 1000): void {
-	ui.run(() => _toast(str, duration));
+	// 安卓10兼容：部分机型 ui.run 投递的回调不执行，导致 toast 不显示（日志仍写）。
+	// Toast.show() 内部自行切主线程，直接调用即可跨版本显示；异常时降级回 ui.run。
+	try {
+		_toast(str, duration);
+	} catch (e) {
+		ui.run(() => _toast(str, duration));
+	}
 	console.log(str);
 }
 
